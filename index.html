@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>داشبورد استراتژی رشد میوهاپ | Miuhop Strategy</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Vazirmatn Font -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        miu: {
+                            50: '#fdf8f6',
+                            100: '#f2e8e5',
+                            200: '#eaddd7',
+                            500: '#e67e22', // Pet shop warm orange
+                            600: '#d35400',
+                            800: '#8e44ad', // Purple accent
+                            900: '#2c3e50',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #fdf8f6;
+            color: #2c3e50;
+        }
+        .chart-container {
+            position: relative; 
+            width: 100%; 
+            max-width: 600px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 300px; 
+            max-height: 400px;
+        }
+        @media (min-width: 768px) { 
+            .chart-container { 
+                height: 350px; 
+            } 
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .tab-active {
+            border-bottom: 3px solid #e67e22;
+            color: #d35400;
+            font-weight: bold;
+        }
+        .hidden-section {
+            display: none;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+
+    <!-- Chosen Palette: Warm Neutrals with Orange/Purple Accents (Energetic yet Trustworthy) -->
+    <!-- Application Structure Plan: 
+         1. Header: Branding and core mission.
+         2. Navigation: Tabs for Analysis, Strategy, Content Calendar, and Scripts.
+         3. Section 1 (Analysis): Why this strategy works for Chalus/Mazandaran. Radar chart of competitors.
+         4. Section 2 (Strategy): Content Pillars Pie Chart, Hashtag groups.
+         5. Section 3 (The 8 Reels): Interactive grid showing the 8 specific scenarios planned.
+         6. Section 4 (Hooks & CTAs): List of tactical elements.
+         Rationale: This structure moves from "Understanding the Market" to "Planning" to "Execution", mirroring the workflow of a content strategist.
+    -->
+    <!-- Visualization & Content Choices:
+         - Radar Chart: To compare Miuhop against local traditional shops and online giants across 5 axes (Price, Content, Trust, Variety, Location).
+         - Doughnut Chart: To show the balanced content mix (Education vs. Fun vs. Sales).
+         - Interactive Cards: For the 8 Reels scenarios to keep the interface clean but information-dense.
+         - NO SVG/Mermaid: All icons are Unicode or CSS shapes. Charts are Chart.js.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+</head>
+<body class="bg-miu-50 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <span class="text-4xl">🐱</span>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold text-miu-900">داشبورد استراتژی میوهاپ</h1>
+                    <p class="text-xs text-gray-500">برنامه رشد ویژه چالوس و مازندران</p>
+                </div>
+            </div>
+            <div class="hidden md:block text-sm font-semibold text-miu-600 bg-miu-100 px-3 py-1 rounded-full">
+                کارفرما: خانم کیا
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-gray-200 overflow-x-auto">
+        <div class="container mx-auto px-4">
+            <ul class="flex space-x-reverse space-x-8 min-w-max">
+                <li><button onclick="switchTab('analysis')" id="btn-analysis" class="tab-active py-4 px-2 focus:outline-none transition-colors">📊 تحلیل بازار و رقبا</button></li>
+                <li><button onclick="switchTab('strategy')" id="btn-strategy" class="py-4 px-2 text-gray-500 hover:text-miu-600 focus:outline-none transition-colors">🎯 استراتژی محتوا</button></li>
+                <li><button onclick="switchTab('calendar')" id="btn-calendar" class="py-4 px-2 text-gray-500 hover:text-miu-600 focus:outline-none transition-colors">📅 تقویم ۸ ریلز</button></li>
+                <li><button onclick="switchTab('tools')" id="btn-tools" class="py-4 px-2 text-gray-500 hover:text-miu-600 focus:outline-none transition-colors">🧰 جعبه ابزار (هوک و CTA)</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8 flex-grow">
+
+        <!-- SECTION 1: MARKET ANALYSIS -->
+        <section id="analysis" class="fade-in space-y-8">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-miu-100">
+                <h2 class="text-2xl font-bold text-miu-800 mb-4 flex items-center gap-2">
+                    <span>🔍</span> وضعیت بازار در مازندران
+                </h2>
+                <p class="text-gray-700 leading-relaxed mb-6">
+                    برای اینکه میوهاپ در چالوس و نوشهر شماره یک شود، باید نقاط ضعف رقبا را بشناسیم. رقبای سنتی در بازار (پاساژها) معمولاً محتوای آموزشی ندارند و فقط کالا می‌فروشند. رقبای آنلاین (مثل دیجی‌کالا) حس اعتماد و مشاوره دلسوزانه ندارند. 
+                    <br><br>
+                    <strong>مزیت رقابتی ما:</strong> ترکیب "مشاوره دلسوزانه" + "دسترسی محلی فوری". نمودار زیر جایگاه فعلی و هدف ما را نشان می‌دهد.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <!-- Chart Container -->
+                    <div class="bg-gray-50 p-4 rounded-xl">
+                        <div class="chart-container">
+                            <canvas id="competitorChart"></canvas>
+                        </div>
+                        <p class="text-center text-sm text-gray-500 mt-2">مقایسه میوهاپ با رقبا در ۵ شاخص کلیدی</p>
+                    </div>
+
+                    <!-- Key Insights -->
+                    <div class="space-y-4">
+                        <div class="bg-miu-100 p-4 rounded-lg border-r-4 border-miu-500">
+                            <h3 class="font-bold text-miu-900">رفتار مشتری در شمال</h3>
+                            <p class="text-sm text-gray-700 mt-1">مخاطب مازندران به شدت به "رطوبت و انگل‌ها" حساس است. محتوای آموزشی درباره کک و کنه در جنگل، برگ برنده شماست.</p>
+                        </div>
+                        <div class="bg-purple-100 p-4 rounded-lg border-r-4 border-purple-500">
+                            <h3 class="font-bold text-purple-900">مسافران vs بومی‌ها</h3>
+                            <p class="text-sm text-gray-700 mt-1">ما دو دسته مشتری داریم: ۱. بومی‌های چالوس/نوشهر (مشتری ثابت غذا) ۲. مسافران آخر هفته (خرید باکس، قلاده، غذای کنسروی). محتوا باید هر دو را پوشش دهد.</p>
+                        </div>
+                        <div class="bg-green-100 p-4 rounded-lg border-r-4 border-green-500">
+                            <h3 class="font-bold text-green-900">فرصت طلایی</h3>
+                            <p class="text-sm text-gray-700 mt-1">ارسال فوری (زیر ۱ ساعت) در چالوس و نوشهر. چیزی که آنلاین‌شاپ‌های بزرگ تهران ندارند.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: STRATEGY -->
+        <section id="strategy" class="hidden-section fade-in space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Content Mix Chart -->
+                <div class="col-span-1 bg-white p-6 rounded-2xl shadow-sm border border-miu-100">
+                    <h2 class="text-xl font-bold text-miu-800 mb-4">🍰 فرمول موفقیت محتوا</h2>
+                    <p class="text-sm text-gray-600 mb-4">نباید فقط پست فروش بگذاریم. تعادل کلید دیده شدن است.</p>
+                    <div class="chart-container" style="height: 250px;">
+                        <canvas id="contentMixChart"></canvas>
+                    </div>
+                    <ul class="mt-4 space-y-2 text-sm">
+                        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-purple-500"></span> <strong>آموزشی/ارزش (۴۰٪):</strong> حل مشکل (مثل ریزش مو)</li>
+                        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-orange-500"></span> <strong>سرگرمی/وایرال (۳۰٪):</strong> ویدیوهای بامزه پت‌ها</li>
+                        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-green-500"></span> <strong>اعتمادسازی (۲۰٪):</strong> پشت صحنه، رضایت مشتری</li>
+                        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-500"></span> <strong>فروش مستقیم (۱۰٪):</strong> معرفی محصول</li>
+                    </ul>
+                </div>
+
+                <!-- Hashtag Strategy -->
+                <div class="col-span-1 lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-miu-100">
+                    <h2 class="text-xl font-bold text-miu-800 mb-4">#️⃣ استراتژی هشتگ‌گذاری (سئو اینستاگرام)</h2>
+                    <p class="text-gray-700 mb-6">برای دیده شدن در اکسپلور و سرچ منطقه‌ای، از ترکیب زیر استفاده می‌کنیم. روی دکمه‌ها کلیک کنید تا کپی شوند.</p>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="font-bold text-gray-800 mb-2">📍 هشتگ‌های محلی (ویژه جذب مشتری حضوری)</h3>
+                            <div class="flex flex-wrap gap-2" id="tags-local">
+                                <!-- Tags injected via JS -->
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3 class="font-bold text-gray-800 mb-2">🐈 هشتگ‌های تخصصی (ویژه اکسپلور)</h3>
+                            <div class="flex flex-wrap gap-2" id="tags-niche">
+                                <!-- Tags injected via JS -->
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="font-bold text-gray-800 mb-2">🔥 هشتگ‌های پربازدید (عمومی)</h3>
+                            <div class="flex flex-wrap gap-2" id="tags-viral">
+                                <!-- Tags injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 p-3 bg-yellow-50 text-yellow-800 rounded-lg text-sm border border-yellow-200">
+                        💡 <strong>نکته:</strong> در هر پست ترکیبی از ۵ هشتگ محلی، ۵ تخصصی و ۳ عمومی استفاده کنید (مجموعاً حدود ۱۳-۱۵ هشتگ).
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: CALENDAR (THE 8 REELS) -->
+        <section id="calendar" class="hidden-section fade-in">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-miu-100 mb-8">
+                <h2 class="text-2xl font-bold text-miu-800 mb-2">📅 تقویم محتوایی ۸ ریلز (استارت قدرتمند)</h2>
+                <p class="text-gray-600">این ۸ محتوا طوری طراحی شده‌اند که مخاطب جدید جذب کنند، اعتماد بسازند و در نهایت بفروشند. روی هر کارت کلیک کنید تا سناریو را ببینید.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6" id="reels-grid">
+                <!-- Reels Cards injected via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION 4: TOOLS (HOOKS & CTA) -->
+        <section id="tools" class="hidden-section fade-in space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Best Hooks -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-red-500">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">🪝 بهترین هوک‌ها (قلاب‌های اول ویدیو)</h2>
+                    <ul class="space-y-3">
+                        <li class="p-3 bg-gray-50 rounded flex justify-between items-center group hover:bg-red-50 transition">
+                            <span>"تا حالا فکر کردی چرا گربت اینجوری نگات میکنه؟"</span>
+                            <span class="text-xs bg-gray-200 px-2 py-1 rounded">کنجکاوی</span>
+                        </li>
+                        <li class="p-3 bg-gray-50 rounded flex justify-between items-center group hover:bg-red-50 transition">
+                            <span>"سه تا غذایی که واسه سگت سمه ولی نمیدونستی!"</span>
+                            <span class="text-xs bg-gray-200 px-2 py-1 rounded">ترس/هشدار</span>
+                        </li>
+                        <li class="p-3 bg-gray-50 rounded flex justify-between items-center group hover:bg-red-50 transition">
+                            <span>"اگه چالوس زندگی میکنی، این انگل رو جدی بگیر!"</span>
+                            <span class="text-xs bg-gray-200 px-2 py-1 rounded">بومی‌سازی</span>
+                        </li>
+                        <li class="p-3 bg-gray-50 rounded flex justify-between items-center group hover:bg-red-50 transition">
+                            <span>"میخوای بدونی چطوری ریزش موی سگت قطع میشه؟"</span>
+                            <span class="text-xs bg-gray-200 px-2 py-1 rounded">حل مشکل</span>
+                        </li>
+                        <li class="p-3 bg-gray-50 rounded flex justify-between items-center group hover:bg-red-50 transition">
+                            <span>"این صحنه رو فقط پت‌دارها درک میکنن..."</span>
+                            <span class="text-xs bg-gray-200 px-2 py-1 rounded">همذات‌پنداری</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Best CTAs -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-green-500">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">📣 بهترین کال‌تو‌اکشن‌ها (دعوت به اقدام)</h2>
+                    <ul class="space-y-3">
+                        <li class="p-3 bg-gray-50 rounded group hover:bg-green-50 transition">
+                            <strong class="block text-sm text-green-700">برای افزایش کامنت:</strong>
+                            <span class="text-gray-700">"اسم پت قشنگت چیه؟ برام بنویس 👇"</span>
+                        </li>
+                        <li class="p-3 bg-gray-50 rounded group hover:bg-green-50 transition">
+                            <strong class="block text-sm text-green-700">برای فروش:</strong>
+                            <span class="text-gray-700">"برای سفارش با ارسال فوری در چالوس، عدد ۱ رو دایرکت کن."</span>
+                        </li>
+                        <li class="p-3 bg-gray-50 rounded group hover:bg-green-50 transition">
+                            <strong class="block text-sm text-green-700">برای ذخیره (Save):</strong>
+                            <span class="text-gray-700">"این پست رو سیو کن تا موقع خرید غذا سردرگم نشی!"</span>
+                        </li>
+                        <li class="p-3 bg-gray-50 rounded group hover:bg-green-50 transition">
+                            <strong class="block text-sm text-green-700">برای اشتراک‌گذاری (Share):</strong>
+                            <span class="text-gray-700">"بفرست برای اون دوستت که تازه گربه گرفته."</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal for Reel Details -->
+    <div id="reelModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl transform transition-all">
+            <div class="p-6 relative">
+                <button onclick="closeModal()" class="absolute top-4 left-4 text-gray-400 hover:text-gray-800 text-2xl">&times;</button>
+                <div id="modalContent">
+                    <!-- Content injected via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-miu-900 text-white py-6 text-center mt-auto">
+        <p class="text-sm opacity-80">طراحی شده برای موفقیت میوهاپ در چالوس و مازندران 🐱</p>
+    </footer>
+
+    <script>
+        // --- DATA ---
+
+        const hashtags = {
+            local: ["#پت_شاپ_چالوس", "#پت_شاپ_نوشهر", "#چالوس", "#نوشهر", "#مازندران", "#متل_قو", "#نمک_آبرود", "#پت_شاپ_شمال", "#گربه_چالوس", "#سگ_مازندران"],
+            niche: ["#غذای_گربه", "#غذای_سگ", "#رویال_کنین", "#گربه_پرشین", "#سگ_آپارتمانی", "#تربیت_سگ", "#سلامت_حیوانات", "#سرپرستی_حیوانات"],
+            viral: ["#پیشی", "#گربه_ملوس", "#سگ_بامزه", "#کلیپ_حیوانات", "#خنده_دار", "#اکسپلور", "#حیوانات_خانگی"]
+        };
+
+        const reelsPlan = [
+            {
+                id: 1,
+                title: "معرفی میوهاپ (تور فروشگاه)",
+                type: "اعتمادسازی",
+                icon: "🏪",
+                color: "bg-blue-100 text-blue-800",
+                hook: "دنبال یه پت‌شاپ کاملی تو چالوس که همه چی داشته باشه؟",
+                scenario: "تصویربرداری سریع و پر انرژی از قفسه‌ها، تنوع غذاها، اکسسوری‌ها و فضای فروشگاه. نشون دادن لوکیشن و برخورد دوستانه پرسنل.",
+                caption: "میوهاپ، خونه دوم پت‌های شما در چالوس! 🏠🐱 از غذای خشک تا اسباب‌بازی‌های خاص.\n📍 آدرس: [آدرس دقیق]",
+                cta: "اگه تا حالا اومدی پیشمون، یه قلب نارنجی 🧡 کامنت کن."
+            },
+            {
+                id: 2,
+                title: "خطر کک و کنه در شمال",
+                type: "آموزشی (بومی)",
+                icon: "🦠",
+                color: "bg-red-100 text-red-800",
+                hook: "اگه پتت رو میبری جنگل‌های مازندران، این خطر رو جدی بگیر!",
+                scenario: "توضیح درباره رطوبت شمال و زیاد بودن انگل‌ها. نشون دادن قلاده‌های ضد کک و قطره‌ها. نشون دادن نحوه چک کردن بدن سگ بعد از گردش.",
+                caption: "رطوبت شمال بهشت کک و کنه‌هاست! 🌲🕷 مراقب کوچولوها باشید. راه حلش اینجاست...",
+                cta: "برای مشاوره رایگان ضد انگل دایرکت پیام بده."
+            },
+            {
+                id: 3,
+                title: "ASMR غذای خشک (حسی)",
+                type: "سرگرمی/حسی",
+                icon: "🎧",
+                color: "bg-orange-100 text-orange-800",
+                hook: "(بدون صحبت - فقط صدای ریختن غذا)",
+                scenario: "تصویر کلوزآپ از ریختن دانه های غذای خشک با کیفیت توی ظرف استیل. صدای ترد و جذاب. آخرش یه گربه میاد شروع میکنه به خوردن.",
+                caption: "صدای خوشمزه یعنی این! 😋 بهترین برندهای غذا رو از میوهاپ بخواهید.",
+                cta: "پت تو چه غذایی رو بیشتر دوست داره؟ مرغ یا ماهی؟"
+            },
+            {
+                id: 4,
+                title: "آنباکسینگ سفارش مشتری",
+                type: "پشت صحنه",
+                icon: "📦",
+                color: "bg-green-100 text-green-800",
+                hook: "ببینیم مشتری عزیزمون از متل‌قو چی سفارش داده؟",
+                scenario: "بسته‌بندی تمیز یک سفارش (شامل خاک، غذا، تشویقی). گذاشتن یه یادداشت تشکر یا اشانتیون کوچک. نشون دادن سرعت عمل در ارسال.",
+                caption: "سفارش‌ها با عشق بسته بندی میشن و فوری میرسن دستتون! 🚀 ارسال به سراسر مازندران.",
+                cta: "همین الان استوری‌ها رو چک کن تخفیف گذاشتیم!"
+            },
+            {
+                id: 5,
+                title: "مشکل رایج: بدغذایی",
+                type: "آموزشی/حل مشکل",
+                icon: "🍲",
+                color: "bg-purple-100 text-purple-800",
+                hook: "گربت بدغذاست و هیچی نمیخوره؟ راه حلش این سه تا تشویقیه!",
+                scenario: "نشون دادن گربه‌ای که ناز میکنه، بعد معرفی پوچ (سوپ) یا تشویقی‌های مایع که اشتها رو باز میکنن.",
+                caption: "دیگه نگران غذا نخوردن پتت نباش. این محصولات معجزه میکنن! ✨",
+                cta: "این پست رو بفرست واسه کسایی که گربشون بدغذاست."
+            },
+            {
+                id: 6,
+                title: "طنز: وقتی صاحبش میاد",
+                type: "سرگرمی/وایرال",
+                icon: "😂",
+                color: "bg-yellow-100 text-yellow-800",
+                hook: "قیافه سگ‌ها وقتی میفهمند داریم میریم دامپزشکی 😂",
+                scenario: "استفاده از ترندهای صوتی اینستاگرام. بازیگری با یک سگ یا گربه بامزه در فروشگاه.",
+                caption: "شما هم همین بساط رو دارید؟ 😂",
+                cta: "ایموجی خنده 😂 کامنت کن اگه تو هم درگیرشی."
+            },
+            {
+                id: 7,
+                title: "مقایسه خاک گربه",
+                type: "آموزشی/فروش",
+                icon: "⚖️",
+                color: "bg-teal-100 text-teal-800",
+                hook: "خاک گرون یا ارزون؟ فرقش چیه واقعا؟",
+                scenario: "تست جذب آب دو مدل خاک مختلف (یکی معمولی، یکی برند خوب موجود در مغازه). نشون دادن توده (کلامپ) شدن خاک خوب.",
+                caption: "یه خاک خوب بوی بد رو کامل میگیره و به صرفه تره. 👌 موجود در میوهاپ.",
+                cta: "عدد ۵ رو دایرکت کن تا لیست قیمت خاک‌ها رو برات بفرستم."
+            },
+            {
+                id: 8,
+                title: "معرفی خانم کیا و تیم",
+                type: "پرسنال برندینگ",
+                icon: "👩‍💼",
+                color: "bg-pink-100 text-pink-800",
+                hook: "پشت این پیج کیه؟ آشنایی با خانواده میوهاپ 👋",
+                scenario: "خانم کیا جلوی دوربین میان، خودشون رو معرفی میکنن و میگن چرا این پت شاپ رو زدن (عشق به حیوانات). نشون دادن تخصص و عشق تیم.",
+                caption: "ما اینجا فقط فروشنده نیستیم، ما عاشق پت‌های شماییم! ❤️",
+                cta: "یه جمله یادگاری برامون بنویسید."
+            }
+        ];
+
+        // --- FUNCTIONS ---
+
+        function initCharts() {
+            // Radar Chart
+            const ctxRadar = document.getElementById('competitorChart').getContext('2d');
+            new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: ['قیمت مناسب', 'تولید محتوا', 'تنوع محصول', 'مشاوره تخصصی', 'دسترسی محلی'],
+                    datasets: [{
+                        label: 'میوهاپ (Miuhop)',
+                        data: [80, 90, 85, 95, 100],
+                        fill: true,
+                        backgroundColor: 'rgba(230, 126, 34, 0.2)',
+                        borderColor: 'rgba(230, 126, 34, 1)',
+                        pointBackgroundColor: 'rgba(230, 126, 34, 1)',
+                    }, {
+                        label: 'پت‌شاپ‌های سنتی بازار',
+                        data: [70, 20, 60, 50, 90],
+                        fill: true,
+                        backgroundColor: 'rgba(149, 165, 166, 0.2)',
+                        borderColor: 'rgba(149, 165, 166, 1)',
+                    }, {
+                        label: 'آنلاین‌شاپ‌های تهران',
+                        data: [85, 90, 100, 30, 10], // Low local access
+                        fill: true,
+                        backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                        borderColor: 'rgba(52, 152, 219, 1)',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { display: true },
+                            suggestedMin: 0,
+                            suggestedMax: 100,
+                            ticks: { display: false } // hide numbers for cleaner look
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: 'Vazirmatn' } } }
+                    }
+                }
+            });
+
+            // Doughnut Chart
+            const ctxDoughnut = document.getElementById('contentMixChart').getContext('2d');
+            new Chart(ctxDoughnut, {
+                type: 'doughnut',
+                data: {
+                    labels: ['آموزشی (ارزش)', 'سرگرمی (وایرال)', 'اعتمادسازی', 'فروش مستقیم'],
+                    datasets: [{
+                        data: [40, 30, 20, 10],
+                        backgroundColor: [
+                            'rgba(142, 68, 173, 0.8)', // Purple
+                            'rgba(230, 126, 34, 0.8)', // Orange
+                            'rgba(46, 204, 113, 0.8)', // Green
+                            'rgba(149, 165, 166, 0.8)'  // Gray
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { font: { family: 'Vazirmatn' } } }
+                    }
+                }
+            });
+        }
+
+        function renderHashtags() {
+            const createTag = (text) => `
+                <button onclick="copyToClipboard('${text}')" class="px-3 py-1 bg-gray-100 hover:bg-miu-500 hover:text-white rounded-full text-xs transition border border-gray-200 cursor-pointer active:scale-95">
+                    ${text}
+                </button>
+            `;
+            
+            document.getElementById('tags-local').innerHTML = hashtags.local.map(createTag).join('');
+            document.getElementById('tags-niche').innerHTML = hashtags.niche.map(createTag).join('');
+            document.getElementById('tags-viral').innerHTML = hashtags.viral.map(createTag).join('');
+        }
+
+        // Updated copyToClipboard function to handle iframe restrictions
+        function copyToClipboard(text) {
+            // Fallback for environments where navigator.clipboard might be blocked
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";  // Avoid scrolling to bottom
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    alert(`هشتگ "${text}" کپی شد!`);
+                } else {
+                    console.error('Fallback: Copying text command was unsuccessful');
+                }
+            } catch (err) {
+                console.error('Fallback: Oops, unable to copy', err);
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        function renderReels() {
+            const container = document.getElementById('reels-grid');
+            container.innerHTML = reelsPlan.map(reel => `
+                <div onclick="openModal(${reel.id})" class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 cursor-pointer card-hover flex flex-col h-full relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-2 h-full ${reel.color.split(' ')[0]}"></div>
+                    <div class="flex justify-between items-start mb-3 pl-2">
+                        <span class="text-3xl">${reel.icon}</span>
+                        <span class="text-xs font-bold px-2 py-1 rounded-full ${reel.color} bg-opacity-20">${reel.type}</span>
+                    </div>
+                    <h3 class="font-bold text-gray-800 text-lg mb-2">${reel.title}</h3>
+                    <p class="text-xs text-gray-500 line-clamp-2 mb-4 flex-grow">${reel.hook}</p>
+                    <button class="text-sm text-miu-600 font-bold mt-auto self-end group-hover:underline">مشاهده سناریو ←</button>
+                </div>
+            `).join('');
+        }
+
+        function openModal(id) {
+            const reel = reelsPlan.find(r => r.id === id);
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="text-4xl bg-gray-100 p-2 rounded-lg">${reel.icon}</span>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">ریلز شماره ${reel.id}: ${reel.title}</h2>
+                        <span class="text-sm font-semibold ${reel.color} px-2 py-1 rounded bg-opacity-20">${reel.type}</span>
+                    </div>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="bg-red-50 p-4 rounded-lg border-r-4 border-red-400">
+                        <h3 class="font-bold text-red-900 text-sm mb-1">🪝 هوک (۳ ثانیه اول)</h3>
+                        <p class="text-gray-800 font-medium text-lg">"${reel.hook}"</p>
+                    </div>
+
+                    <div class="bg-gray-50 p-4 rounded-lg border-r-4 border-gray-400">
+                        <h3 class="font-bold text-gray-900 text-sm mb-1">🎬 سناریو و تصویربرداری</h3>
+                        <p class="text-gray-700 whitespace-pre-line leading-relaxed">${reel.scenario}</p>
+                    </div>
+
+                    <div class="bg-blue-50 p-4 rounded-lg border-r-4 border-blue-400">
+                        <h3 class="font-bold text-blue-900 text-sm mb-1">✍️ کپشن پیشنهادی</h3>
+                        <p class="text-gray-700 text-sm whitespace-pre-line">${reel.caption}</p>
+                    </div>
+
+                    <div class="bg-green-50 p-4 rounded-lg border-r-4 border-green-400">
+                        <h3 class="font-bold text-green-900 text-sm mb-1">📣 کال تو اکشن (دعوت به اقدام)</h3>
+                        <p class="text-gray-800 font-bold">"${reel.cta}"</p>
+                    </div>
+                </div>
+            `;
+            document.getElementById('reelModal').classList.remove('hidden');
+            document.getElementById('reelModal').classList.add('flex');
+        }
+
+        function closeModal() {
+            document.getElementById('reelModal').classList.add('hidden');
+            document.getElementById('reelModal').classList.remove('flex');
+        }
+
+        // Close modal on outside click
+        document.getElementById('reelModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        function switchTab(tabId) {
+            // Hide all sections
+            ['analysis', 'strategy', 'calendar', 'tools'].forEach(id => {
+                document.getElementById(id).classList.add('hidden-section');
+                document.getElementById('btn-' + id).classList.remove('tab-active', 'text-miu-600', 'font-bold');
+                document.getElementById('btn-' + id).classList.add('text-gray-500');
+            });
+
+            // Show active section
+            document.getElementById(tabId).classList.remove('hidden-section');
+            document.getElementById('btn-' + tabId).classList.add('tab-active', 'text-miu-600', 'font-bold');
+            document.getElementById('btn-' + tabId).classList.remove('text-gray-500');
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            renderHashtags();
+            renderReels();
+        });
+
+    </script>
+</body>
+</html>
